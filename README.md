@@ -17,7 +17,8 @@ A Geometry Dash / Geode project for analyzing frame-perfect input-window width a
 - Canonical replay data model in src/ReplayData.hpp
 - Replay adapter interface and registry
 - EFPD CSV v1 adapter in src/EfpdCsvAdapter.hpp
-- Standalone math, replay-data, and CSV-adapter tests
+- Unified ReplayImporter in src/ReplayImporter.hpp with adapter dispatch and explicit unsupported-format errors
+- Standalone math, replay-data, CSV-adapter, and importer-dispatch tests
 
 ## EFPD CSV v1 interchange format
 
@@ -69,6 +70,8 @@ g++ -std=c++17 -Wall -Wextra -pedantic tests/replay_data_tests.cpp -o fpd_replay
 ./fpd_replay_tests
 g++ -std=c++17 -Wall -Wextra -pedantic tests/csv_adapter_tests.cpp -o fpd_csv_tests
 ./fpd_csv_tests
+g++ -std=c++17 -Wall -Wextra -pedantic tests/replay_importer_tests.cpp -o fpd_importer_tests
+./fpd_importer_tests
 ```
 
 ## Build
