@@ -21,17 +21,16 @@ class $modify(EFPDPauseLayer, PauseLayer) {
             menu_selector(EFPDPauseLayer::onEFPDButton)
         );
         button->setID("efpd-pause-button"_spr);
+        button->setScale(0.75f);
 
-        if (auto rightMenu = this->getChildByID("right-button-menu")) {
-            rightMenu->addChild(button);
-            rightMenu->updateLayout();
-        } else {
-            auto fallbackMenu = CCMenu::create();
-            fallbackMenu->addChild(button);
-            auto winSize = CCDirector::sharedDirector()->getWinSize();
-            fallbackMenu->setPosition({winSize.width - 36.f, winSize.height - 36.f});
-            this->addChild(fallbackMenu, 10);
-        }
+        auto menu = CCMenu::create();
+        menu->setID("efpd-pause-menu"_spr);
+        menu->addChild(button);
+
+        auto winSize = CCDirector::sharedDirector()->getWinSize();
+        menu->setPosition({winSize.width - 26.f, winSize.height - 126.f});
+
+        this->addChild(menu, 10);
     }
 
     void onEFPDButton(CCObject*) {
