@@ -22,6 +22,8 @@ jobs:
           ./fpd_replay_tests
           g++ -std=c++17 -Wall -Wextra -Werror -pedantic tests/csv_adapter_tests.cpp -o fpd_csv_tests
           ./fpd_csv_tests
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic tests/replay_importer_tests.cpp -o fpd_importer_tests
+          ./fpd_importer_tests
       - name: Build Android ARM64 Geode package
         id: build
         uses: geode-sdk/build-geode-mod@main
