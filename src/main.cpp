@@ -4,6 +4,84 @@
 
 using namespace geode::prelude;
 
+class EFPDPanel : public CCLayer {
+public:
+    static EFPDPanel* create() {
+        auto ret = new EFPDPanel();
+        if (ret && ret->init()) {
+            ret->autorelease();
+            return ret;
+        }
+        CC_SAFE_DELETE(ret);
+        return nullptr;
+    }
+
+    bool init() {
+        if (!CCLayer::init()) return false;
+
+        auto winSize = CCDirector::sharedDirector()->getWinSize();
+
+        // Subtle dim layer; the information itself is presented as a compact
+        // in-game panel rather than a system-style alert.
+        auto dim = CCLayerColor::create(ccc4(0, 0, 0, 135));
+        if (dim) {
+            dim->setContentSize(winSize);
+            dim->setPosition({0.f, 0.f});
+            this->addChild(dim, 0);
+        }
+
+        constexpr float panelWidth = 330.f;
+        constexpr float panelHeight = 270.f;
+        auto panel = CCLayerColor::create(ccc4(8, 31, 58, 245));
+        panel->setContentSize({panelWidth, panelHeight});
+        panel->ignoreAnchorPointForPosition(false);
+        panel->setAnchorPoint({0.5f, 0.5f});
+        panel->setPosition({winSize.width / 2.f, winSize.height / 2.f});
+        this->addChild(panel, 1);
+
+        auto addText = [panel](const char* text, float y, float scale,
+                               ccColor3B color = ccc3(235, 243, 255)) {
+            auto label = CCLabelBMFont::create(text, "bigFont.fnt");
+            if (!label) return;
+            label->setScale(scale);
+            label->setColor(color);
+            label->setAnchorPoint({0.5f, 0.5f});
+            label->setPosition({165.f, y});
+            panel->addChild(label);
+        };
+
+        addText("EFPD  |  FRAME WINDOW", 238.f, 0.48f, ccc3(95, 220, 255));
+        addText("ANALYSIS CORE: READY", 205.f, 0.36f);
+        addText("LIVE INPUT: NOT CONNECTED", 181.f, 0.32f, ccc3(255, 205, 110));
+        addText("CONFIRMED WINDOW RULE", 145.f, 0.34f, ccc3(95, 220, 255));
+        addText("Test every offset in the range.", 121.f, 0.30f);
+        addText("A failed offset must border each side.", 101.f, 0.27f);
+        addText("240 HZ EXAMPLES", 69.f, 0.34f, ccc3(95, 220, 255));
+        addText("1f = 240 FPS   2f = 120 FPS", 46.f, 0.29f);
+        addText("3f = 80 FPS     4f = 60 FPS", 25.f, 0.29f);
+        addText("CSV IMPORT READY  |  OTHER READERS: PENDING", 7.f, 0.23f,
+                ccc3(180, 200, 220));
+
+        auto closeLabel = CCLabelBMFont::create("X", "goldFont.fnt");
+        auto closeSprite = CircleButtonSprite::create(
+            closeLabel, CircleBaseColor::Gray, CircleBaseSize::Mini
+        );
+        auto closeButton = CCMenuItemSpriteExtra::create(
+            closeSprite, this, menu_selector(EFPDPanel::onClose)
+        );
+        auto closeMenu = CCMenu::create();
+        closeMenu->addChild(closeButton);
+        closeMenu->setPosition({panelWidth - 18.f, panelHeight - 18.f});
+        panel->addChild(closeMenu, 5);
+
+        return true;
+    }
+
+    void onClose(CCObject*) {
+        this->removeFromParentAndCleanup(true);
+    }
+};
+
 class $modify(EFPDPauseLayer, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
@@ -23,30 +101,14 @@ class $modify(EFPDPauseLayer, PauseLayer) {
         menu->addChild(button);
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
-        menu->setPosition({winSize.width - 26.f, winSize.height - 126.f});
+        // Right edge, vertically centered.
+        menu->setPosition({winSize.width - 27.f, winSize.height / 2.f});
         this->addChild(menu, 10);
     }
 
     void onEFPDButton(CCObject*) {
-        FLAlertLayer::create(
-            "EFPD | Frame Perfect Detector",
-            "FRAME WINDOW COUNTER\n"
-            "Analysis core: READY\n"
-            "Input sampling: NOT CONNECTED YET\n\n"
-            "A confirmed window needs tested offsets across the full range, "
-            "plus a failed offset immediately before and after it.\n\n"
-            "EXAMPLE @ 240 HZ\n"
-            "1 frame = 240 FPS\n"
-            "2 frames = 120 FPS\n"
-            "3 frames = 80 FPS\n"
-            "4 frames = 60 FPS\n\n"
-            "REPLAY IMPORT\n"
-            "Common replay model: READY\n"
-            "External format readers: NOT ADDED YET\n\n"
-            "This panel is the first UI milestone. Live input capture and "
-            "replay-file import are still in development.",
-            "CLOSE"
-        )->show();
+        if (this->getChildByType<EFPDPanel>(0)) return;
+        this->addChild(EFPDPanel::create(), 100);
     }
 };
 
