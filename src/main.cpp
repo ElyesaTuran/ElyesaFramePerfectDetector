@@ -64,7 +64,7 @@ public:
 
         auto closeLabel = CCLabelBMFont::create("X", "goldFont.fnt");
         auto closeSprite = CircleButtonSprite::create(
-            closeLabel, CircleBaseColor::Gray, CircleBaseSize::Mini
+            closeLabel, CircleBaseColor::Gray, CircleBaseSize::Tiny
         );
         auto closeButton = CCMenuItemSpriteExtra::create(
             closeSprite, this, menu_selector(EFPDPanel::onClose)
