@@ -1,4 +1,5 @@
 #include <Geode/Geode.hpp>
+#include <Geode/modify/PauseLayer.hpp>
 #include "FrameWindowMath.hpp"
 
 using namespace geode::prelude;
@@ -21,15 +22,15 @@ class $modify(EFPDPauseLayer, PauseLayer) {
         );
         button->setID("efpd-pause-button"_spr);
 
-        if (auto menu = this->getChildByID("right-button-menu")) {
-            menu->addChild(button);
-            menu->updateLayout();
+        if (auto rightMenu = this->getChildByID("right-button-menu")) {
+            rightMenu->addChild(button);
+            rightMenu->updateLayout();
         } else {
-            auto menu = CCMenu::create();
-            menu->addChild(button);
+            auto fallbackMenu = CCMenu::create();
+            fallbackMenu->addChild(button);
             auto winSize = CCDirector::sharedDirector()->getWinSize();
-            menu->setPosition({winSize.width - 36.f, winSize.height - 36.f});
-            this->addChild(menu, 10);
+            fallbackMenu->setPosition({winSize.width - 36.f, winSize.height - 36.f});
+            this->addChild(fallbackMenu, 10);
         }
     }
 
