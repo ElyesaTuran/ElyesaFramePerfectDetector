@@ -5,8 +5,11 @@
   },
   "id": "elyesa.frame_perfect_detector",
   "name": "Elyesa Frame Perfect Detector",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "developer": "Elyesa",
   "description": "Frame-window analysis core for Geometry Dash.",
-  "tags": ["utility", "gameplay"]
+  "tags": [
+    "utility",
+    "gameplay"
+  ]
 }
