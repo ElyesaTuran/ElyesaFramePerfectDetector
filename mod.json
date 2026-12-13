@@ -1,0 +1,12 @@
+{
+  "geode": ">=6.0.0",
+  "gd": {
+    "android": "2.2091"
+  },
+  "id": "elyesa.frame_perfect_detector",
+  "name": "Elyesa Frame Perfect Detector",
+  "version": "0.2.1",
+  "developer": "Elyesa",
+  "description": "Frame-window analysis core for Geometry Dash.",
+  "tags": ["utility", "gameplay"]
+}
