@@ -1,5 +1,7 @@
 # Elyesa Frame Perfect Detector
 
+[![Android64 build](https://github.com/ElyesaTuran/ElyesaFramePerfectDetector/actions/workflows/android64.yml/badge.svg)](https://github.com/ElyesaTuran/ElyesaFramePerfectDetector/actions/workflows/android64.yml)
+
 A Geometry Dash / Geode project for analyzing frame-perfect input-window width
 and converting it to an equivalent FPS value.
 
