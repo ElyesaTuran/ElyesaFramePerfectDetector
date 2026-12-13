@@ -10,23 +10,42 @@ A Geometry Dash / Geode project for analyzing frame-perfect input-window width a
 - Android ARM64 (Android64)
 
 ## Included
-- Geode project scaffold and pause-menu entry button
+- Pause-menu EFPD panel with detector status and 240 Hz reference table
 - C++ frame-window analysis core
 - Inclusive frame counting and equivalent FPS calculation
 - Validation of bounded success windows, conflicting samples, and disjoint ranges
 - Canonical replay data model in src/ReplayData.hpp
-- Replay adapter interface and registry for format-specific decoders
-- Standalone math and replay-data tests
+- Replay adapter interface and registry
+- EFPD CSV v1 adapter in src/EfpdCsvAdapter.hpp
+- Standalone math, replay-data, and CSV-adapter tests
 
-## Replay integration status
+## EFPD CSV v1 interchange format
 
-The canonical replay model normalizes input events into zero-based frame positions, optional timestamps, player/control identifiers, input values, and press/release state. Format-specific adapters are designed to decode external recordings into this model.
+The first implemented reader is EFPD's own documented interchange format, not a third-party tool format. Files must use the `.efpd.csv` extension and this exact header:
+
+```csv
+frame,player,kind,control,value,pressed,timestamp_us
+0,1,button,1,1,1,0
+1,1,button,1,0,0,4167
+```
+
+- `frame`: zero-based frame index
+- `player`: player number, starting at 1
+- `kind`: `button`, `analog`, or `unknown`
+- `control`: source-specific control identifier
+- `value`: numeric input value
+- `pressed`: `1`/`true` or `0`/`false`
+- `timestamp_us`: timestamp in microseconds, or `-` if absent
+
+Quoted CSV fields are not supported; all fields are plain scalar values.
+
+## Third-party replay integration status
 
 No third-party replay format is claimed as supported yet. Eclipse, XDBot, ToastyReplay, zBot, Silicate, skkBot, GDH, Mega Hack, TASBot, and other tools remain integration targets until a real sample file can be decoded and covered by tests. An adapter must not be marked supported based only on its file extension.
 
 ## Important detector limitation
 
-This is not yet a finished live detector. The current Geode entry point adds a pause-menu button, but it does not hook gameplay inputs, repeat the same game state at different offsets, collect live samples, or show analysis results.
+The pause-menu panel is an initial status UI, not yet a live detector. Gameplay input hooks, repeatable state capture, live sample collection, and a result HUD are not implemented yet.
 
 A single successful click or replay cannot reveal the full valid input window. Reliable measurement requires comparable attempts from the same deterministic state at multiple frame offsets, with failures immediately outside the successful range.
 
@@ -43,10 +62,14 @@ Formula: equivalent FPS = refresh rate / window width.
 
 ## Run standalone tests
 
+```sh
 g++ -std=c++17 -Wall -Wextra -pedantic tests/math_tests.cpp -o fpd_math_tests
 ./fpd_math_tests
 g++ -std=c++17 -Wall -Wextra -pedantic tests/replay_data_tests.cpp -o fpd_replay_tests
 ./fpd_replay_tests
+g++ -std=c++17 -Wall -Wextra -pedantic tests/csv_adapter_tests.cpp -o fpd_csv_tests
+./fpd_csv_tests
+```
 
 ## Build
 
