@@ -92,15 +92,20 @@ class $modify(EFPDPauseLayer, PauseLayer) {
         button->setID("efpd-pause-button"_spr);
         button->setScale(0.62f);
 
-        auto menu = CCMenu::create();
-        menu->setID("efpd-pause-menu"_spr);
-        menu->addChild(button);
-
-        auto winSize = CCDirector::sharedDirector()->getWinSize();
-        // Keep the button on the right, slightly below the vertical midpoint.
-        // A low z-order prevents it from drawing over other mods' buttons.
-        menu->setPosition({winSize.width - 25.f, winSize.height * 0.36f});
-        this->addChild(menu, 0);
+        // Reuse the shared right-side pause menu used by other mods.
+        // Its layout automatically moves EFPD down as buttons are added.
+        if (auto rightMenu = this->getChildByID("right-button-menu")) {
+            rightMenu->addChild(button);
+            rightMenu->updateLayout();
+        } else {
+            // Fallback for setups without the shared menu.
+            auto menu = CCMenu::create();
+            menu->setID("efpd-pause-menu"_spr);
+            menu->addChild(button);
+            auto winSize = CCDirector::sharedDirector()->getWinSize();
+            menu->setPosition({winSize.width - 25.f, winSize.height * 0.36f});
+            this->addChild(menu, 0);
+        }
     }
 
     void onEFPDButton(CCObject*) {
