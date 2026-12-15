@@ -20,9 +20,6 @@ public:
         if (!CCLayer::init()) return false;
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
-
-        // Subtle dim layer; the information itself is presented as a compact
-        // in-game panel rather than a system-style alert.
         auto dim = CCLayerColor::create(ccc4(0, 0, 0, 135));
         if (dim) {
             dim->setContentSize(winSize);
@@ -73,7 +70,6 @@ public:
         closeMenu->addChild(closeButton);
         closeMenu->setPosition({panelWidth - 18.f, panelHeight - 18.f});
         panel->addChild(closeMenu, 5);
-
         return true;
     }
 
@@ -94,16 +90,17 @@ class $modify(EFPDPauseLayer, PauseLayer) {
             circle, this, menu_selector(EFPDPauseLayer::onEFPDButton)
         );
         button->setID("efpd-pause-button"_spr);
-        button->setScale(0.75f);
+        button->setScale(0.62f);
 
         auto menu = CCMenu::create();
         menu->setID("efpd-pause-menu"_spr);
         menu->addChild(button);
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
-        // Right edge, vertically centered.
-        menu->setPosition({winSize.width - 27.f, winSize.height / 2.f});
-        this->addChild(menu, 10);
+        // Keep the button on the right, slightly below the vertical midpoint.
+        // A low z-order prevents it from drawing over other mods' buttons.
+        menu->setPosition({winSize.width - 25.f, winSize.height * 0.36f});
+        this->addChild(menu, 0);
     }
 
     void onEFPDButton(CCObject*) {
